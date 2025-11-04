@@ -92,16 +92,18 @@ class TestLogRecordObject:
 
     def test_dropna(self, hdfs_logrecord):
         logrecord = hdfs_logrecord
-        null_indices = set(np.random.randint(len(logrecord.body), size=5))
-        logrecord.body[constants.LOGLINE_NAME][null_indices] = None
+        null_indices = list(np.random.randint(len(logrecord.body), size=5))
+        col = logrecord.body.columns[0]
+        logrecord.body.loc[null_indices, col] = None
         logrecord_notnull = logrecord.dropna()
         any_null = dict(logrecord_notnull.body.isnull().any()).values()
         assert True not in any_null
 
     def test_select_by_index(self, bgl_logrecord):
         logrecord = bgl_logrecord
-        indices_to_select = set(np.random.randint(len(logrecord.body), size=50))
-        body_to_select = logrecord.body[constants.LOGLINE_NAME][indices_to_select]
+        indices_to_select = list(np.random.randint(len(logrecord.body), size=50))
+        col = logrecord.body.columns[0]
+        body_to_select = logrecord.body.loc[indices_to_select, col]
         ids_to_select = logrecord.span_id[constants.SPAN_ID][indices_to_select]
         logrecord = logrecord.select_by_index(indices=indices_to_select, inplace=True)
         selected_body = logrecord.body[constants.LOGLINE_NAME]
